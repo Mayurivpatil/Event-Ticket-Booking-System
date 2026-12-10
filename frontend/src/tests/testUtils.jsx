@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
-import { AuthContext } from '../context/AuthContext';
+import { AuthContext } from '../context/contextInstances';
 import { ToastProvider } from '../context/ToastContext';
 
 export const createMockAuth = (overrides = {}) => ({

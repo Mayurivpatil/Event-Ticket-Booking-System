@@ -237,7 +237,7 @@ export default function EventDetailsPage() {
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleBook} className="space-y-4">
+            <form onSubmit={handleBook} noValidate className="space-y-4">
               <div>
                 <label
                   htmlFor="ticket-qty"

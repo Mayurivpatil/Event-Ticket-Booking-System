@@ -142,4 +142,29 @@ describe('EventDetailsPage & Ticket Booking', () => {
 
     expect(await screen.findByText(/not enough seats available/i)).toBeInTheDocument();
   });
+
+  it('prevents invalid or excessive ticket quantities client-side', async () => {
+    const user = userEvent.setup();
+    eventService.getEventById.mockResolvedValueOnce({
+      id: 1,
+      eventCode: 'EVT-VAL',
+      name: 'Validation Show',
+      venue: 'Hall C',
+      category: 'Theatre',
+      dateTime: futureIso(4),
+      ticketPrice: 25,
+      availableSeats: 3,
+    });
+
+    renderDetails();
+    await screen.findByText('Validation Show');
+
+    const qtyInput = screen.getByLabelText(/ticket quantity/i);
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '5');
+    await user.click(screen.getByRole('button', { name: /book tickets/i }));
+
+    expect(await screen.findByText(/only 3 seat\(s\) available/i)).toBeInTheDocument();
+    expect(bookingService.bookEventTickets).not.toHaveBeenCalled();
+  });
 });
