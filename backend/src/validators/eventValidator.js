@@ -1,15 +1,11 @@
 const ApiError = require('../utils/ApiError');
 
-const UPDATABLE_FIELDS = [
-  'eventCode',
-  'name',
-  'venue',
-  'category',
-  'dateTime',
-  'ticketPrice',
-  'availableSeats',
-];
-
+/**
+ * Parses and validates a positive integer path/query parameter.
+ * @param {unknown} rawValue
+ * @param {string} fieldName
+ * @returns {number}
+ */
 const parsePositiveInt = (rawValue, fieldName) => {
   const num = Number(rawValue);
   if (!Number.isInteger(num) || num <= 0) {
@@ -87,60 +83,26 @@ const validateAvailableSeats = (raw, errors) => {
   return seats;
 };
 
-const validateCreateEventInput = (body = {}) => {
-  const errors = [];
-  const eventCode = validateEventCode(body.eventCode, errors);
-  const name = validateTextField(body.name, 'name', 200, errors);
-  const venue = validateTextField(body.venue, 'venue', 200, errors);
-  const category = validateTextField(body.category, 'category', 80, errors);
-  const dateTime = validateFutureDateTime(body.dateTime, errors);
-  const ticketPrice = validateTicketPrice(body.ticketPrice, errors);
-  const availableSeats = validateAvailableSeats(body.availableSeats, errors);
-
-  if (errors.length > 0) {
-    throw new ApiError(400, 'Validation failed', errors);
-  }
-
-  return {
-    eventCode,
-    name,
-    venue,
-    category,
-    dateTime,
-    ticketPrice,
-    availableSeats,
-  };
+const FIELD_VALIDATORS = {
+  eventCode: validateEventCode,
+  name: (raw, errors) => validateTextField(raw, 'name', 200, errors),
+  venue: (raw, errors) => validateTextField(raw, 'venue', 200, errors),
+  category: (raw, errors) => validateTextField(raw, 'category', 80, errors),
+  dateTime: validateFutureDateTime,
+  ticketPrice: validateTicketPrice,
+  availableSeats: validateAvailableSeats,
 };
 
-const validateUpdateEventInput = (body = {}) => {
-  const suppliedKeys = UPDATABLE_FIELDS.filter((key) => body[key] !== undefined);
-  if (suppliedKeys.length === 0) {
-    throw new ApiError(400, 'Provide at least one valid field to update');
-  }
-
+/**
+ * Validates all required fields for creating a new event.
+ * @param {object} body
+ */
+const validateCreateEventInput = (body = {}) => {
   const errors = [];
   const data = {};
 
-  if (body.eventCode !== undefined) {
-    data.eventCode = validateEventCode(body.eventCode, errors);
-  }
-  if (body.name !== undefined) {
-    data.name = validateTextField(body.name, 'name', 200, errors);
-  }
-  if (body.venue !== undefined) {
-    data.venue = validateTextField(body.venue, 'venue', 200, errors);
-  }
-  if (body.category !== undefined) {
-    data.category = validateTextField(body.category, 'category', 80, errors);
-  }
-  if (body.dateTime !== undefined) {
-    data.dateTime = validateFutureDateTime(body.dateTime, errors);
-  }
-  if (body.ticketPrice !== undefined) {
-    data.ticketPrice = validateTicketPrice(body.ticketPrice, errors);
-  }
-  if (body.availableSeats !== undefined) {
-    data.availableSeats = validateAvailableSeats(body.availableSeats, errors);
+  for (const [field, validator] of Object.entries(FIELD_VALIDATORS)) {
+    data[field] = validator(body[field], errors);
   }
 
   if (errors.length > 0) {
@@ -150,6 +112,34 @@ const validateUpdateEventInput = (body = {}) => {
   return data;
 };
 
+/**
+ * Validates partial update payload for updating an existing event.
+ * @param {object} body
+ */
+const validateUpdateEventInput = (body = {}) => {
+  const suppliedFields = Object.keys(FIELD_VALIDATORS).filter((key) => body[key] !== undefined);
+  if (suppliedFields.length === 0) {
+    throw new ApiError(400, 'Provide at least one valid field to update');
+  }
+
+  const errors = [];
+  const data = {};
+
+  for (const field of suppliedFields) {
+    data[field] = FIELD_VALIDATORS[field](body[field], errors);
+  }
+
+  if (errors.length > 0) {
+    throw new ApiError(400, 'Validation failed', errors);
+  }
+
+  return data;
+};
+
+/**
+ * Validates and normalizes pagination query parameters.
+ * @param {object} query
+ */
 const validatePaginationQuery = (query = {}) => {
   const errors = [];
   let page = 1;
@@ -204,6 +194,10 @@ const parseQueryPrice = (raw, fieldName, errors) => {
   return price;
 };
 
+/**
+ * Validates search and filter query parameters for upcoming events.
+ * @param {object} query
+ */
 const validateSearchQuery = (query = {}) => {
   const { page, limit } = validatePaginationQuery(query);
   const errors = [];

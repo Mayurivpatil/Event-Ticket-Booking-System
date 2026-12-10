@@ -1,6 +1,10 @@
 const prisma = require('../config/prisma');
 const ApiError = require('../utils/ApiError');
 
+/**
+ * Converts Prisma Decimal fields into plain JSON-friendly numbers.
+ * @param {object} event
+ */
 const formatEvent = (event) => ({
   id: event.id,
   eventCode: event.eventCode,
@@ -14,12 +18,28 @@ const formatEvent = (event) => ({
   updatedAt: event.updatedAt,
 });
 
-const buildPagination = (page, limit, total) => ({
-  page,
-  limit,
-  total,
-  totalPages: Math.max(1, Math.ceil(total / limit)),
-});
+const fetchPaginatedEvents = async (where, page, limit) => {
+  const skip = (page - 1) * limit;
+  const [events, total] = await Promise.all([
+    prisma.event.findMany({
+      where,
+      orderBy: { dateTime: 'asc' },
+      skip,
+      take: limit,
+    }),
+    prisma.event.count({ where }),
+  ]);
+
+  return {
+    events: events.map(formatEvent),
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
+  };
+};
 
 const createEvent = async (data) => {
   const existing = await prisma.event.findUnique({ where: { eventCode: data.eventCode } });
@@ -38,29 +58,8 @@ const createEvent = async (data) => {
   }
 };
 
-const listUpcomingEvents = async ({ page, limit }) => {
-  const where = {
-    dateTime: {
-      gt: new Date(),
-    },
-  };
-
-  const skip = (page - 1) * limit;
-  const [events, total] = await Promise.all([
-    prisma.event.findMany({
-      where,
-      orderBy: { dateTime: 'asc' },
-      skip,
-      take: limit,
-    }),
-    prisma.event.count({ where }),
-  ]);
-
-  return {
-    events: events.map(formatEvent),
-    pagination: buildPagination(page, limit, total),
-  };
-};
+const listUpcomingEvents = async ({ page, limit }) =>
+  fetchPaginatedEvents({ dateTime: { gt: new Date() } }, page, limit);
 
 const searchUpcomingEvents = async ({
   name,
@@ -74,16 +73,16 @@ const searchUpcomingEvents = async ({
   limit,
 }) => {
   const now = new Date();
-  const minDate = startDate && startDate.getTime() > now.getTime() ? startDate : now;
+  const dateTimeFilter =
+    startDate && startDate.getTime() > now.getTime()
+      ? { gte: startDate }
+      : { gt: now };
 
-  const dateTimeFilter = { gt: minDate };
   if (endDate) {
     dateTimeFilter.lte = endDate;
   }
 
-  const where = {
-    dateTime: dateTimeFilter,
-  };
+  const where = { dateTime: dateTimeFilter };
 
   if (name) {
     where.name = { contains: name };
@@ -104,21 +103,7 @@ const searchUpcomingEvents = async ({
     }
   }
 
-  const skip = (page - 1) * limit;
-  const [events, total] = await Promise.all([
-    prisma.event.findMany({
-      where,
-      orderBy: { dateTime: 'asc' },
-      skip,
-      take: limit,
-    }),
-    prisma.event.count({ where }),
-  ]);
-
-  return {
-    events: events.map(formatEvent),
-    pagination: buildPagination(page, limit, total),
-  };
+  return fetchPaginatedEvents(where, page, limit);
 };
 
 const getEventById = async (id) => {

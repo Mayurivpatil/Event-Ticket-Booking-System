@@ -458,6 +458,21 @@ describe('Event Management API (/api/events)', () => {
       );
       expect(badDateRange.status).toBe(400);
     });
+
+    it('includes exact boundary startDate/endDate matches and excludes past-only ranges', async () => {
+      const exactDate = futureDate(7);
+      const exactRes = await request(app).get(
+        `/api/events/search?startDate=${encodeURIComponent(exactDate)}&endDate=${encodeURIComponent(exactDate)}`
+      );
+      expect(exactRes.status).toBe(200);
+      expect(exactRes.body.data.events.map((e) => e.eventCode)).toEqual(['EVT-S-2']);
+
+      const pastOnlyRes = await request(app).get(
+        `/api/events/search?endDate=${encodeURIComponent(pastDate(1))}`
+      );
+      expect(pastOnlyRes.status).toBe(200);
+      expect(pastOnlyRes.body.data.events).toEqual([]);
+    });
   });
 
   describe('PUT /api/events/:id', () => {
