@@ -68,7 +68,7 @@ describe('EventDetailsPage & Ticket Booking', () => {
     renderDetails();
 
     expect(await screen.findByRole('heading', { name: 'Cloud Native Conf' })).toBeInTheDocument();
-    expect(screen.getByText(/\$50\.00/)).toBeInTheDocument();
+    expect(screen.getAllByText(/\$50\.00/).length).toBeGreaterThan(0);
 
     const qtyInput = screen.getByLabelText(/ticket quantity/i);
     await user.clear(qtyInput);
@@ -86,7 +86,7 @@ describe('EventDetailsPage & Ticket Booking', () => {
     expect(await screen.findByText(/5 seats available/i)).toBeInTheDocument();
   });
 
-  it('disables booking button for sold-out and past events', async () => {
+  it('disables booking button for sold-out events', async () => {
     eventService.getEventById.mockResolvedValueOnce({
       id: 1,
       eventCode: 'EVT-SOLD',
@@ -101,7 +101,9 @@ describe('EventDetailsPage & Ticket Booking', () => {
     renderDetails();
     expect(await screen.findByText('Sold Out Show')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
+  });
 
+  it('disables booking button for already-started events', async () => {
     eventService.getEventById.mockResolvedValueOnce({
       id: 1,
       eventCode: 'EVT-PAST',
@@ -120,7 +122,7 @@ describe('EventDetailsPage & Ticket Booking', () => {
 
   it('displays API error message when booking fails', async () => {
     const user = userEvent.setup();
-    eventService.getEventById.mockResolvedValue({
+    eventService.getEventById.mockResolvedValueOnce({
       id: 1,
       eventCode: 'EVT-ERR',
       name: 'Limited Gig',
@@ -130,7 +132,7 @@ describe('EventDetailsPage & Ticket Booking', () => {
       ticketPrice: 30,
       availableSeats: 5,
     });
-    bookingService.bookEventTickets.mockRejectedValue({
+    bookingService.bookEventTickets.mockRejectedValueOnce({
       response: { data: { message: 'Not enough seats available for this booking' } },
     });
 
