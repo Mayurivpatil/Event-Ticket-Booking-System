@@ -13,8 +13,15 @@ const sanitizeUser = (user) => ({
   createdAt: user.createdAt,
 });
 
+const buildAuthResponse = (userRecord) => {
+  const user = sanitizeUser(userRecord);
+  const token = signToken(user);
+  return { user, token };
+};
+
 /**
  * Registers a new public user. Always assigns USER role regardless of input.
+ * @param {{ name: string, email: string, password: string }} input
  */
 const registerUser = async ({ name, email, password }) => {
   const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -24,23 +31,28 @@ const registerUser = async ({ name, email, password }) => {
 
   const hashedPassword = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
-  const createdUser = await prisma.user.create({
-    data: {
-      name,
-      email,
-      password: hashedPassword,
-      role: 'USER',
-    },
-  });
+  try {
+    const createdUser = await prisma.user.create({
+      data: {
+        name,
+        email,
+        password: hashedPassword,
+        role: 'USER',
+      },
+    });
 
-  const user = sanitizeUser(createdUser);
-  const token = signToken(user);
-
-  return { user, token };
+    return buildAuthResponse(createdUser);
+  } catch (error) {
+    if (error.code === 'P2002') {
+      throw new ApiError(409, 'An account with this email already exists');
+    }
+    throw error;
+  }
 };
 
 /**
  * Authenticates a user by email and password and issues a JWT.
+ * @param {{ email: string, password: string }} input
  */
 const loginUser = async ({ email, password }) => {
   const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -53,10 +65,7 @@ const loginUser = async ({ email, password }) => {
     throw new ApiError(401, 'Invalid email or password');
   }
 
-  const user = sanitizeUser(existingUser);
-  const token = signToken(user);
-
-  return { user, token };
+  return buildAuthResponse(existingUser);
 };
 
 module.exports = {

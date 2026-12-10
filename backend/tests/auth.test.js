@@ -104,6 +104,18 @@ describe('Authentication API (/api/auth)', () => {
       expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
     });
+
+    it('rejects whitespace-only name and password with 400 Bad Request', async () => {
+      const res = await request(app).post('/api/auth/register').send({
+        name: '   ',
+        email: 'space@example.com',
+        password: '      ',
+      });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.errors.length).toBeGreaterThanOrEqual(2);
+    });
   });
 
   describe('POST /api/auth/login', () => {
