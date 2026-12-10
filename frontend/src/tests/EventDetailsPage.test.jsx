@@ -68,13 +68,13 @@ describe('EventDetailsPage & Ticket Booking', () => {
     renderDetails();
 
     expect(await screen.findByRole('heading', { name: 'Cloud Native Conf' })).toBeInTheDocument();
-    expect(screen.getAllByText(/\$50\.00/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/₹50\.00/).length).toBeGreaterThan(0);
 
     const qtyInput = screen.getByLabelText(/ticket quantity/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, '3');
 
-    expect(screen.getByTestId('total-price')).toHaveTextContent('$150.00');
+    expect(screen.getByTestId('total-price')).toHaveTextContent('₹150.00');
 
     await user.click(screen.getByRole('button', { name: /book tickets/i }));
 

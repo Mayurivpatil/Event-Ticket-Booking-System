@@ -174,7 +174,7 @@ export default function EventDetailsPage() {
 
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 font-bold">
-                $
+                ₹
               </div>
               <div>
                 <p className="text-xs font-medium text-slate-500">Price per Ticket</p>

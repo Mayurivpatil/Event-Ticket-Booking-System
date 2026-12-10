@@ -200,7 +200,7 @@ export default function LandingPage() {
                   htmlFor="filter-min-price"
                   className="block text-xs font-medium text-slate-600 mb-1"
                 >
-                  Min Price ($)
+                  Min Price (₹)
                 </label>
                 <input
                   id="filter-min-price"
@@ -219,7 +219,7 @@ export default function LandingPage() {
                   htmlFor="filter-max-price"
                   className="block text-xs font-medium text-slate-600 mb-1"
                 >
-                  Max Price ($)
+                  Max Price (₹)
                 </label>
                 <input
                   id="filter-max-price"
