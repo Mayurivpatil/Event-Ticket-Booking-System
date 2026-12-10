@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const config = require('./config/env');
+const authRoutes = require('./routes/authRoutes');
 const { notFoundHandler, errorMiddleware } = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -22,6 +23,8 @@ app.get('/api/health', (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use('/api/auth', authRoutes);
 
 app.use(notFoundHandler);
 app.use(errorMiddleware);
