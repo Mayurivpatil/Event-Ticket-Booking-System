@@ -353,7 +353,7 @@ export default function AdminDashboardPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="ev-price" className="block text-sm font-medium text-slate-700 mb-1">
-                  Ticket Price ($)
+                  Ticket Price (₹)
                 </label>
                 <input
                   id="ev-price"

@@ -2,10 +2,10 @@ export const EVENT_CATEGORIES = ['Concert', 'Conference', 'Sports', 'Theatre', '
 
 export const formatCurrency = (amount) => {
   const numeric = Number(amount);
-  if (!Number.isFinite(numeric)) return '$0.00';
-  return new Intl.NumberFormat('en-US', {
+  if (!Number.isFinite(numeric)) return '₹0.00';
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'INR',
   }).format(numeric);
 };
 
