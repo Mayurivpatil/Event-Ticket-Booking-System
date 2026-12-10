@@ -1,15 +1,45 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import MainLayout from './layouts/MainLayout';
+import ProtectedRoute from './components/ProtectedRoute';
+import LandingPage from './pages/LandingPage';
+import RegisterPage from './pages/RegisterPage';
+import LoginPage from './pages/LoginPage';
+import EventDetailsPage from './pages/EventDetailsPage';
+import MyBookingsPage from './pages/MyBookingsPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+
 export default function App() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="max-w-lg w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 mb-4">
-          EventHub
-        </span>
-        <h1 className="text-2xl font-bold text-slate-900">Event Ticket Booking System</h1>
-        <p className="mt-2 text-slate-600 text-sm">
-          Frontend workspace initialized with React, Vite, Tailwind CSS, and React Router.
-        </p>
-      </div>
-    </div>
+    <ToastProvider>
+      <AuthProvider>
+        <MainLayout>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/events/:id" element={<EventDetailsPage />} />
+            <Route
+              path="/bookings"
+              element={
+                <ProtectedRoute>
+                  <MyBookingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requireAdmin>
+                  <AdminDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </MainLayout>
+      </AuthProvider>
+    </ToastProvider>
   );
 }
