@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate:test": "node prisma/migrateTest.js",
     "prisma:push": "prisma db push",
     "seed:admin": "node prisma/seed.js"
   },
