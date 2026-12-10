@@ -1,8 +1,9 @@
+const path = require('path');
 const dotenv = require('dotenv');
 const bcrypt = require('bcrypt');
 const { PrismaClient } = require('@prisma/client');
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const prisma = new PrismaClient();
 
