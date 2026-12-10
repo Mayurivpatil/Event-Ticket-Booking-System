@@ -135,5 +135,19 @@ describe('Admin Access Control & AdminDashboardPage', () => {
     expect(
       await screen.findByText(/cannot delete event because bookings already exist/i)
     ).toBeInTheDocument();
+
+    // Edit existing event
+    await user.click(screen.getByRole('button', { name: /edit/i }));
+    const nameInput = screen.getByLabelText(/event name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Dev Summit Updated');
+    await user.click(screen.getByRole('button', { name: /update event/i }));
+
+    await waitFor(() => {
+      expect(eventService.updateEvent).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ name: 'Dev Summit Updated' })
+      );
+    });
   });
 });
