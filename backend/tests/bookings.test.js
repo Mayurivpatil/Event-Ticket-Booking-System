@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const app = require('../src/app');
 const prisma = require('../src/config/prisma');
 const { signToken } = require('../src/utils/jwt');
+const { bookEventTickets } = require('../src/services/bookingService');
 
 describe('Ticket Booking, Seat Management & Cancellation APIs', () => {
   let adminUser;
@@ -269,6 +270,18 @@ describe('Ticket Booking, Seat Management & Cancellation APIs', () => {
 
       const bookings = await prisma.booking.findMany({ where: { eventId: event.id } });
       expect(bookings).toHaveLength(2);
+    });
+
+    it('rolls back seat decrement if booking creation fails inside the transaction', async () => {
+      const event = await createSampleEvent({ availableSeats: 10, ticketPrice: 50 });
+
+      await expect(
+        bookEventTickets({ userId: 999999, eventId: event.id, tickets: 3 })
+      ).rejects.toThrow();
+
+      const dbEvent = await prisma.event.findUnique({ where: { id: event.id } });
+      expect(dbEvent.availableSeats).toBe(10);
+      expect(await prisma.booking.count({ where: { eventId: event.id } })).toBe(0);
     });
   });
 

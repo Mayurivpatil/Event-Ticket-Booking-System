@@ -1,5 +1,6 @@
 const prisma = require('../config/prisma');
 const ApiError = require('../utils/ApiError');
+const { buildPaginationMeta } = require('../utils/pagination');
 const { formatEvent } = require('./eventService');
 
 const formatBooking = (booking) => ({
@@ -90,12 +91,7 @@ const getUserBookings = async (userId, { page, limit }) => {
 
   return {
     bookings: bookings.map(formatBooking),
-    pagination: {
-      page,
-      limit,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / limit)),
-    },
+    pagination: buildPaginationMeta(page, limit, total),
   };
 };
 

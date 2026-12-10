@@ -1,5 +1,6 @@
 const prisma = require('../config/prisma');
 const ApiError = require('../utils/ApiError');
+const { buildPaginationMeta } = require('../utils/pagination');
 
 /**
  * Converts Prisma Decimal fields into plain JSON-friendly numbers.
@@ -32,12 +33,7 @@ const fetchPaginatedEvents = async (where, page, limit) => {
 
   return {
     events: events.map(formatEvent),
-    pagination: {
-      page,
-      limit,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / limit)),
-    },
+    pagination: buildPaginationMeta(page, limit, total),
   };
 };
 
