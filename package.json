@@ -6,6 +6,9 @@
   "scripts": {
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "lint:backend": "npm --prefix backend run lint",
+    "lint:frontend": "npm --prefix frontend run lint",
     "test:backend": "npm --prefix backend test",
     "test:frontend": "npm --prefix frontend test",
     "seed:admin": "npm --prefix backend run seed:admin"
