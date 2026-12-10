@@ -48,7 +48,7 @@ async function seedAdmin() {
     },
   });
 
-  console.log(`Initial admin account ready: ${admin.email} (role: ${admin.role})`);
+  console.log(`Initial admin account ready (id: ${admin.id}, role: ${admin.role})`);
 }
 
 seedAdmin()
