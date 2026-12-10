@@ -1,5 +1,3 @@
-const ApiError = require('../utils/ApiError');
-
 /**
  * Wraps an async route/controller handler and forwards rejections to Express error middleware.
  * @param {Function} fn
