@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -82,8 +82,88 @@ describe('EventDetailsPage & Ticket Booking', () => {
       expect(bookingService.bookEventTickets).toHaveBeenCalledWith('1', 3);
     });
 
-    expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument();
+    expect(await screen.findByText('Booking Confirmed!')).toBeInTheDocument();
     expect(await screen.findByText(/5 seats available/i)).toBeInTheDocument();
+  });
+
+  it('keeps the booking success confirmation when refreshing event details fails', async () => {
+    const user = userEvent.setup();
+    eventService.getEventById
+      .mockResolvedValueOnce({
+        id: 1,
+        eventCode: 'EVT-REFRESH',
+        name: 'Refresh Test Concert',
+        venue: 'Main Hall',
+        category: 'Concert',
+        dateTime: futureIso(5),
+        ticketPrice: 40,
+        availableSeats: 8,
+      })
+      .mockRejectedValueOnce(new Error('Network unavailable'));
+    bookingService.bookEventTickets.mockResolvedValueOnce({
+      id: 100,
+      tickets: 1,
+      totalPrice: 40,
+      status: 'CONFIRMED',
+    });
+
+    renderDetails();
+    await screen.findByText('Refresh Test Concert');
+    await user.click(screen.getByRole('button', { name: /book tickets/i }));
+
+    expect(await screen.findByText('Booking Confirmed!')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /booking confirmed, but seat availability could not be refreshed/i
+    );
+    expect(screen.queryByText(/unable to complete booking/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /book tickets/i })).toBeDisabled();
+    expect(bookingService.bookEventTickets).toHaveBeenCalledTimes(1);
+    expect(eventService.getEventById).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not send a second booking while the first request is still in progress', async () => {
+    const event = {
+      id: 1,
+      eventCode: 'EVT-LOCK',
+      name: 'Duplicate Guard Concert',
+      venue: 'Main Hall',
+      category: 'Concert',
+      dateTime: futureIso(5),
+      ticketPrice: 40,
+      availableSeats: 8,
+    };
+    eventService.getEventById.mockResolvedValue(event);
+
+    let resolveBooking;
+    bookingService.bookEventTickets.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveBooking = resolve;
+        })
+    );
+
+    const { container } = renderDetails();
+    await screen.findByText('Duplicate Guard Concert');
+    const form = container.querySelector('form');
+
+    await act(async () => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
+
+    expect(bookingService.bookEventTickets).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: /booking/i })).toBeDisabled();
+
+    await act(async () => {
+      resolveBooking({
+        id: 101,
+        tickets: 1,
+        totalPrice: 40,
+        status: 'CONFIRMED',
+      });
+    });
+
+    expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument();
   });
 
   it('disables booking button for sold-out events', async () => {
