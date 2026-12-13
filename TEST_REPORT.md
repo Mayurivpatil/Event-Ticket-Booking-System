@@ -1,5 +1,7 @@
 # Test Execution Report — EventHub Event Ticket Booking System
 
+> Coverage and test details below reflect previously verified runs. Section 7 records the final validation performed after this documentation update.
+
 ## 1. Testing Strategy & Frameworks
 
 - **Methodology**: Strict **Red-Green-Refactor** Test-Driven Development across authentication, event management, ticket booking, seat management, cancellation, and React UI components/pages.
@@ -17,7 +19,7 @@
 
 **Command**: `npm --prefix backend run test:coverage`  
 **Status**: **ALL PASSED (4 / 4 Suites, 70 / 70 Tests, 0 Failed)**  
-**Duration**: `13.092 s`
+**Verification note**: This result was previously verified after upgrading backend `bcrypt` to `6.0.0`; final post-documentation results are recorded in Section 7.
 
 | Test Suite | Tests Passed | Scope Verified |
 | :--- | :---: | :--- |
@@ -52,7 +54,7 @@ Key modules with **100% statement/function/line coverage**: `authController.js`,
 
 **Command**: `npm --prefix frontend run test:coverage`  
 **Status**: **ALL PASSED (6 / 6 Files, 17 / 17 Tests, 0 Failed)**  
-**Duration**: `30.58 s`
+**Verification note**: This result was previously verified; final post-documentation results are recorded in Section 7.
 
 | Test File | Tests Passed | Scope Verified |
 | :--- | :---: | :--- |
@@ -77,10 +79,35 @@ Key modules with **100% statement/function/line coverage**: `authController.js`,
 - `npm run lint:backend`: **Passed** (`0` errors, `0` warnings)
 - `npm run lint:frontend`: **Passed** (`0` errors, `0` warnings)
 - `npm run build:frontend`: **Passed** (`vite build` production bundle generated cleanly)
+- These checks were previously verified. Final post-documentation results are recorded in Section 7.
 
 ---
 
-## 6. Known Limitations & Notes
+## 6. Security, Database, and Screenshot Notes
 
 - Automated frontend unit tests mock API services via Vitest and do not hit the live MySQL server directly; live full-stack integration was exercised manually via browser verification and backend Supertest suites.
-- Live browser subagent E2E verification completed for Landing Page, Registration, Login, Event Details/Booking, My Bookings/Cancellation (desktop + `390x844` mobile check), and `USER` vs `/admin` redirect protection with `0` console/network errors. The final Admin Dashboard browser subagent run encountered a `429 RESOURCE_EXHAUSTED` quota error on the `flash` subagent model before capturing the Admin Dashboard screenshot, and currency formatting was subsequently updated from `$` to `₹` (`INR`).
+- Backend `bcrypt` was upgraded from `5.1.1` to `6.0.0`. Registration, login, password hashing/comparison, and authentication tests passed after the upgrade.
+- The post-upgrade full backend `npm audit` reported 24 development-dependency findings (20 moderate, 4 high, 0 critical). `npm audit --omit=dev` reported zero production dependency vulnerabilities. These results were verified before this documentation refresh.
+- Prisma migration status was previously verified as up to date; the final validation below records the current recheck.
+- The screenshots below document the current application views; they are visual artifacts and are not substitutes for automated test results:
+  - [01-landing-page.jpg](screenshots/01-landing-page.jpg) — public landing page and search filters.
+  - [02-register-page.jpg](screenshots/02-register-page.jpg) — registration form.
+  - [03-login-page.jpg](screenshots/03-login-page.jpg) — login form.
+  - [04-event-details-booking.jpg](screenshots/04-event-details-booking.jpg) — event details with booking confirmation.
+  - [05-my-bookings.jpg](screenshots/05-my-bookings.jpg) — My Bookings page showing confirmed reservations.
+  - [06-admin-dashboard.jpg](screenshots/06-admin-dashboard.jpg) — admin statistics, event creation, and event management.
+  - [07-ticket-booking-form.jpg](screenshots/07-ticket-booking-form.jpg) — event details and booking form before confirmation.
+  - [08-upcoming-events.jpg](screenshots/08-upcoming-events.jpg) — upcoming event cards.
+- Earlier browser E2E verification covered Landing Page, Registration, Login, Event Details/Booking, My Bookings/Cancellation (desktop and `390x844` mobile), and `USER` vs `/admin` redirect protection.
+
+## 7. Final Validation After Documentation Update
+
+Checks below were run after the documentation update:
+
+- **Backend coverage** (`npm --prefix backend run test:coverage`): **Passed** — 4 suites, 70 tests. Statements: **93.96%**; branches: **84.69%**; functions: **97.14%**; lines: **93.83%**.
+- **Frontend coverage** (`npm --prefix frontend run test:coverage`): **Passed** — 6 files, 17 tests. Statements: **71.93%**; branches: **70.54%**; functions: **58.15%**; lines: **73.86%**.
+- **Backend lint** (`npm run lint:backend`): **Passed**.
+- **Frontend lint** (`npm run lint:frontend`): **Passed**.
+- **Frontend production build** (`npm run build:frontend`): **Passed**.
+- **Prisma migrations** (`prisma migrate status`): **Database schema is up to date**.
+- The npm audit checks were not rerun during this final documentation pass. The most recent previously verified results are documented in Section 6.

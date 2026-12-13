@@ -1,5 +1,5 @@
 # AI Chat History Exports
 
-This directory preserves the complete, unaltered AI session export used during the development of this assessment:
+This directory contains an Antigravity JSONL session export associated with the development of this assessment. The original export is preserved without edits; this README describes its location and format only and does not claim that particular prompts, reasoning, or tool events are present:
 
-- `antigravity_session_transcript.jsonl` — Raw JSONL session transcript exported directly from Antigravity (includes every prompt, reasoning, tool execution, and verification step without summarization or editing).
+- `antigravity_session_transcript.jsonl` — Original JSONL export. Its contents have not been edited as part of this documentation update.

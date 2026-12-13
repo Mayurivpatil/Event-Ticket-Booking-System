@@ -59,7 +59,7 @@ Event ticketing platforms must prevent overselling when multiple users attempt t
 | **Frontend** | React 19, Vite 6, JavaScript (ESM), HTML5, CSS3, Tailwind CSS 3, React Router 7, Axios, `lucide-react` |
 | **Backend** | Node.js 22, Express.js, JavaScript (CommonJS), Helmet, CORS, dotenv |
 | **Database & ORM** | MySQL 8.0, Prisma ORM (`@prisma/client`) |
-| **Auth & Security** | JSON Web Tokens (`jsonwebtoken`), `bcrypt` |
+| **Auth & Security** | JSON Web Tokens (`jsonwebtoken`), `bcrypt` 6 |
 | **Testing & Linting** | Jest, Supertest, Vitest, React Testing Library, `@testing-library/user-event`, ESLint |
 
 ## 5. Application Architecture
@@ -162,18 +162,7 @@ npm --prefix frontend install
    CREATE DATABASE IF NOT EXISTS event_booking_test_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
 2. Copy `backend/.env.example` to `backend/.env` and replace all placeholders with your local values (never commit `.env`):
-   ```env
-   PORT=5000
-   NODE_ENV=development
-   DATABASE_URL="mysql://root:your_mysql_password@localhost:3306/event_booking_db"
-   TEST_DATABASE_URL="mysql://root:your_mysql_password@localhost:3306/event_booking_test_db"
-   JWT_SECRET="replace_with_a_strong_random_secret_min_32_chars"
-   JWT_EXPIRES_IN="1d"
-   CORS_ORIGIN="http://localhost:5173"
-   ADMIN_NAME="System Admin"
-   ADMIN_EMAIL="admin@eventhub.com"
-   ADMIN_PASSWORD="ChangeThisAdminPassword123!"
-   ```
+   Use the placeholders in `backend/.env.example` as a guide. Replace the database credentials with local values, generate a unique random `JWT_SECRET` of at least 32 characters, and set a unique `ADMIN_PASSWORD` before running the admin seed command. The example admin email uses the reserved `.invalid` domain.
 3. Optionally copy `frontend/.env.example` to `frontend/.env`:
    ```env
    VITE_API_BASE_URL=http://localhost:5000/api
@@ -187,10 +176,15 @@ cd backend
 npx prisma generate
 npx prisma migrate dev
 npm run prisma:migrate:test
+```
 
-# 2. Seed initial ADMIN user securely from backend/.env
+From the repository root, seed or reset the local ADMIN account using the values in `backend/.env`:
+
+```bash
 npm run seed:admin
 ```
+
+The seed command hashes the configured password and upserts only the ADMIN account matching `ADMIN_EMAIL`. Keep `.env` private and never commit it.
 
 ## 11. Running the Application
 
@@ -228,19 +222,21 @@ See [TEST_REPORT.md](file:///C:/Users/mayur/.gemini/antigravity/scratch/event-ti
 
 ## 13. Application Screenshots
 
-> Note: Screenshots `01`–`05` below were captured from the live running application prior to updating the frontend currency display from USD (`$`) to INR (`₹`). A live browser capture of the Admin Dashboard (`06`) was blocked by browser-subagent model quota exhaustion (`429 RESOURCE_EXHAUSTED`); see the final verification report for details.
-
-- **Landing / Upcoming Events Page**: ![Landing Page](screenshots/01-landing-page.png)
-- **Registration Page**: ![Register Page](screenshots/02-register-page.png)
-- **Login Page**: ![Login Page](screenshots/03-login-page.png)
-- **Event Details & Booking Confirmation**: ![Event Details](screenshots/04-event-details-booking.png)
-- **My Bookings & Cancellation Status**: ![My Bookings](screenshots/05-my-bookings.png)
+- **Landing Page and Search Filters**: ![Landing page with event discovery and search filters](screenshots/01-landing-page.jpg)
+- **Registration Form**: ![Registration form](screenshots/02-register-page.jpg)
+- **Login Form**: ![Login form](screenshots/03-login-page.jpg)
+- **Event Details with Booking Confirmation**: ![Event details and successful booking confirmation](screenshots/04-event-details-booking.jpg)
+- **My Bookings**: ![My Bookings page showing confirmed reservations](screenshots/05-my-bookings.jpg)
+- **Admin Dashboard**: ![Admin dashboard with event statistics and event creation form](screenshots/06-admin-dashboard.jpg)
+- **Ticket Booking Form**: ![Event details and ticket booking form before confirmation](screenshots/07-ticket-booking-form.jpg)
+- **Upcoming Events**: ![Upcoming events listing with event cards](screenshots/08-upcoming-events.jpg)
 
 ## 14. My AI Usage
 
 ### AI Tools Used
 - **Antigravity (Gemini 4 Hydrogen)** for architecture planning, TDD test scaffolding, Express/Prisma backend implementation, React + Tailwind frontend implementation, debugging, and documentation.
 - **Antigravity Browser Subagent (Flash)** for live end-to-end browser verification and screenshot capture.
+- **Copilot SDK in VS Code** for the subsequent code/dependency audit, bcrypt 6 upgrade, verification runs, and documentation review.
 
 ### How AI Tools Were Used
 - **Architecture & Database Design**: Used Antigravity to translate the assessment PDF into a layered Express architecture (`routes -> validators -> controllers -> services -> Prisma`) and a normalized MySQL schema using `DECIMAL(10, 2)` for currency accuracy.
@@ -249,7 +245,7 @@ See [TEST_REPORT.md](file:///C:/Users/mayur/.gemini/antigravity/scratch/event-ti
   - Identified that `dotenv.config()` needed an explicit relative path in `backend/src/config/env.js` and `backend/prisma/seed.js` when running scripts from the repository root.
   - Caught that native HTML5 `max` validation on `<input type="number">` prevented custom React error rendering in `EventDetailsPage`, fixed by adding `noValidate`.
   - Tuned Vitest worker configuration (`pool: 'vmThreads'`, `fileParallelism: false`) to eliminate jsdom environment timeout contention on Windows.
-- **Complete Session Logs**: The raw, unedited AI session transcript is preserved in [prompts/antigravity_session_transcript.jsonl](file:///C:/Users/mayur/.gemini/antigravity/scratch/event-ticket-booking-system/prompts/antigravity_session_transcript.jsonl).
+- **Original Antigravity export**: The JSONL transcript file is preserved at [prompts/antigravity_session_transcript.jsonl](file:///C:/Users/mayur/.gemini/antigravity/scratch/event-ticket-booking-system/prompts/antigravity_session_transcript.jsonl). This documentation does not make claims about the completeness or contents of individual transcript entries.
 
 ### Personal Reflection on AI-Assisted Development
 Pairing structured TDD with AI assistance accelerated boilerplate creation and edge-case discovery—especially concurrency tests (`Promise.all` overselling and double-cancellation checks) and real transaction rollback tests. Keeping strict phase gates, verifying every generated claim against actual command outputs and MySQL test runs, and reviewing code for SOLID structure ensured full understanding and ownership of every architectural decision.
