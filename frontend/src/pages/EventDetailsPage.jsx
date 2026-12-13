@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Calendar, MapPin, Ticket, ArrowLeft, CheckCircle2, Minus, Plus } from 'lucide-react';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -22,7 +22,9 @@ export default function EventDetailsPage() {
   const [tickets, setTickets] = useState('1');
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState('');
+  const [refreshError, setRefreshError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+  const bookingInProgress = useRef(false);
 
   const loadEvent = useCallback(async () => {
     setLoading(true);
@@ -85,6 +87,7 @@ export default function EventDetailsPage() {
 
   const handleBook = async (e) => {
     e.preventDefault();
+    if (bookingInProgress.current || refreshError) return;
     setBookingError('');
 
     if (!Number.isInteger(parsedTickets) || parsedTickets < 1) {
@@ -97,17 +100,32 @@ export default function EventDetailsPage() {
       return;
     }
 
+    bookingInProgress.current = true;
     setBookingLoading(true);
     try {
-      const booking = await bookEventTickets(id, parsedTickets);
+      let booking;
+      try {
+        booking = await bookEventTickets(id, parsedTickets);
+      } catch (err) {
+        setBookingError(extractApiError(err, 'Unable to complete booking.'));
+        return;
+      }
+
       setConfirmedBooking(booking);
       showToast('Tickets booked successfully!', 'success');
-      const refreshed = await getEventById(id);
-      setEvent(refreshed);
       setTickets('1');
-    } catch (err) {
-      setBookingError(extractApiError(err, 'Unable to complete booking.'));
+      setRefreshError('');
+
+      try {
+        const refreshed = await getEventById(id);
+        setEvent(refreshed);
+      } catch {
+        setRefreshError(
+          'Booking confirmed, but seat availability could not be refreshed. Reload the page before booking again.'
+        );
+      }
     } finally {
+      bookingInProgress.current = false;
       setBookingLoading(false);
     }
   };
@@ -209,6 +227,15 @@ export default function EventDetailsPage() {
               </div>
             </div>
           )}
+
+          {refreshError && (
+            <div
+              role="alert"
+              className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900"
+            >
+              {refreshError}
+            </div>
+          )}
         </div>
 
         <aside className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 h-fit space-y-5">
@@ -294,7 +321,7 @@ export default function EventDetailsPage() {
 
               <button
                 type="submit"
-                disabled={bookingDisabled || bookingLoading}
+                disabled={bookingDisabled || bookingLoading || Boolean(refreshError)}
                 className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
               >
                 {soldOut
