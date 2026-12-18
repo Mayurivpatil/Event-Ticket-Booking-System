@@ -62,7 +62,6 @@ Event-Ticket-Booking-System/
 │       ├── services/        # Axios client and API calls
 │       ├── tests/           # Vitest and React Testing Library tests
 │       └── utils/           # Currency, date, and error helpers
-├── prompts/                 # AI conversation history files
 ├── screenshots/             # Application screenshots
 ├── README.md
 └── TEST_REPORT.md
@@ -249,6 +248,9 @@ I used AI tools during development and while preparing this project. I reviewed 
 
 - **Google Antigravity:** I used Antigravity during the initial development. It helped me understand the requirements, implement features, write tests, and work on the application step by step.
 - **GitHub Copilot:** I used GitHub Copilot in VS Code to continue working on the project, review code, fix issues, and check the final documentation and GitHub submission details.
+- **ChatGPT:** I used ChatGPT to understand technical ideas and plan tasks.
+
+These tools helped me learn unfamiliar parts of the project and work more quickly. I still needed to review the code and verify the results.
 
 ## Future Improvements
 
