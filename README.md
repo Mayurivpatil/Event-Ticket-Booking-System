@@ -23,20 +23,20 @@ The backend uses database transactions when booking and cancelling tickets. This
 
 ## Technologies Used
 
-| Area | Technology | What it does |
-| --- | --- | --- |
-| Frontend | React, JavaScript | Builds the pages from reusable interface components. |
-| Frontend tooling | Vite | Runs the local frontend and creates the production build. |
-| Web basics | HTML5, CSS3 | Provide the page structure and styling. |
-| Styling | Tailwind CSS | Helps apply styles using utility classes. |
-| Page navigation | React Router | Moves between pages in the frontend. |
-| API requests | Axios | Sends requests from the frontend to the backend. |
-| Backend | Node.js, Express.js | Runs the server and provides the API. |
-| Database access | Prisma ORM | Reads and updates MySQL data from JavaScript. |
-| Database | MySQL | Stores users, events, and bookings. |
-| Authentication | JWT, bcrypt | JWT identifies signed-in users; bcrypt hashes passwords. |
-| Backend tests | Jest, Supertest | Test backend code and HTTP API requests. |
-| Frontend tests | Vitest, React Testing Library | Test frontend components and user interactions. |
+| Area             | Technology                    | What it does                                              |
+| ---------------- | ----------------------------- | --------------------------------------------------------- |
+| Frontend         | React, JavaScript             | Builds the pages from reusable interface components.      |
+| Frontend tooling | Vite                          | Runs the local frontend and creates the production build. |
+| Web basics       | HTML5, CSS3                   | Provide the page structure and styling.                   |
+| Styling          | Tailwind CSS                  | Helps apply styles using utility classes.                 |
+| Page navigation  | React Router                  | Moves between pages in the frontend.                      |
+| API requests     | Axios                         | Sends requests from the frontend to the backend.          |
+| Backend          | Node.js, Express.js           | Runs the server and provides the API.                     |
+| Database access  | Prisma ORM                    | Reads and updates MySQL data from JavaScript.             |
+| Database         | MySQL                         | Stores users, events, and bookings.                       |
+| Authentication   | JWT, bcrypt                   | JWT identifies signed-in users; bcrypt hashes passwords.  |
+| Backend tests    | Jest, Supertest               | Test backend code and HTTP API requests.                  |
+| Frontend tests   | Vitest, React Testing Library | Test frontend components and user interactions.           |
 
 The project uses React 19, Vite 6, Tailwind CSS 3, React Router 7, Express 4, and Prisma 6. The test tools and other dependencies are listed in the frontend and backend `package.json` files.
 
@@ -72,10 +72,10 @@ Event-Ticket-Booking-System/
 
 The Prisma schema defines three main tables:
 
-| Table | What it stores |
-| --- | --- |
-| `users` | Name, unique email, password hash, role (`USER` or `ADMIN`), and timestamps. |
-| `events` | Unique event code, name, venue, category, date and time, ticket price, and available seats. |
+| Table      | What it stores                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| `users`    | Name, unique email, password hash, role (`USER` or `ADMIN`), and timestamps.                                          |
+| `events`   | Unique event code, name, venue, category, date and time, ticket price, and available seats.                           |
 | `bookings` | User and event IDs, ticket count, total price at booking time, booking time, and status (`CONFIRMED` or `CANCELLED`). |
 
 Prices use MySQL `DECIMAL(10, 2)`. The schema has indexes for common event searches and booking lookups. A booking belongs to a user and an event.
@@ -84,22 +84,22 @@ Prices use MySQL `DECIMAL(10, 2)`. The schema has indexes for common event searc
 
 Event listing, search, and event details are public so visitors can browse before signing in. Booking actions require a signed-in user. Event management requires an admin account.
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/health` | Public | Check that the API is running. |
-| `POST` | `/api/auth/register` | Public | Create a user account. |
-| `POST` | `/api/auth/login` | Public | Sign in and receive a JWT. |
-| `GET` | `/api/auth/me` | Signed-in user | Get the current user's details. |
-| `GET` | `/api/events` | Public | List upcoming events. Supports `page` and `limit`. |
-| `GET` | `/api/events/search` | Public | Search using `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, and `maxPrice`; also supports `page` and `limit`. |
-| `GET` | `/api/events/:id` | Public | Get one event's details. |
-| `POST` | `/api/events` | Admin | Create an event. Event codes must be unique. |
-| `PUT` | `/api/events/:id` | Admin | Update an event. |
-| `DELETE` | `/api/events/:id` | Admin | Delete an event. Returns a conflict if the event has bookings. |
-| `POST` | `/api/events/:id/add-seats` | Admin | Add seats to an event with a JSON body such as `{"seats":50}`. |
-| `POST` | `/api/events/:id/book` | Signed-in user | Book tickets with a JSON body such as `{"tickets":2}`. |
-| `GET` | `/api/bookings/me` | Signed-in user | List the current user's bookings. Supports `page` and `limit`. |
-| `POST` | `/api/bookings/:id/cancel` | Booking owner | Cancel your booking before the event starts. |
+| Method   | Endpoint                    | Access         | Description                                                                                                                     |
+| -------- | --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/health`               | Public         | Check that the API is running.                                                                                                  |
+| `POST`   | `/api/auth/register`        | Public         | Create a user account.                                                                                                          |
+| `POST`   | `/api/auth/login`           | Public         | Sign in and receive a JWT.                                                                                                      |
+| `GET`    | `/api/auth/me`              | Signed-in user | Get the current user's details.                                                                                                 |
+| `GET`    | `/api/events`               | Public         | List upcoming events. Supports `page` and `limit`.                                                                              |
+| `GET`    | `/api/events/search`        | Public         | Search using `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, and `maxPrice`; also supports `page` and `limit`. |
+| `GET`    | `/api/events/:id`           | Public         | Get one event's details.                                                                                                        |
+| `POST`   | `/api/events`               | Admin          | Create an event. Event codes must be unique.                                                                                    |
+| `PUT`    | `/api/events/:id`           | Admin          | Update an event.                                                                                                                |
+| `DELETE` | `/api/events/:id`           | Admin          | Delete an event. Returns a conflict if the event has bookings.                                                                  |
+| `POST`   | `/api/events/:id/add-seats` | Admin          | Add seats to an event with a JSON body such as `{"seats":50}`.                                                                  |
+| `POST`   | `/api/events/:id/book`      | Signed-in user | Book tickets with a JSON body such as `{"tickets":2}`.                                                                          |
+| `GET`    | `/api/bookings/me`          | Signed-in user | List the current user's bookings. Supports `page` and `limit`.                                                                  |
+| `POST`   | `/api/bookings/:id/cancel`  | Booking owner  | Cancel your booking before the event starts.                                                                                    |
 
 ## How to Run the Project Locally
 
@@ -165,16 +165,16 @@ The backend uses port `5000` by default. Vite serves the frontend at `http://loc
 
 The backend reads `backend/.env`. Its example file lists these settings:
 
-| Variable | Purpose |
-| --- | --- |
-| `PORT` | Backend server port. Defaults to `5000`. |
-| `NODE_ENV` | Runtime environment. |
-| `DATABASE_URL` | MySQL connection for the application. |
-| `TEST_DATABASE_URL` | Separate MySQL connection for backend tests and test migrations. |
-| `JWT_SECRET` | Secret used to sign tokens. The application requires at least 16 characters; use a unique secret of at least 32 characters. |
-| `JWT_EXPIRES_IN` | How long a token remains valid. |
-| `CORS_ORIGIN` | Frontend origin allowed to call the API. |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Details used to create the initial admin account. |
+| Variable                                      | Purpose                                                                                                                     |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                                        | Backend server port. Defaults to `5000`.                                                                                    |
+| `NODE_ENV`                                    | Runtime environment.                                                                                                        |
+| `DATABASE_URL`                                | MySQL connection for the application.                                                                                       |
+| `TEST_DATABASE_URL`                           | Separate MySQL connection for backend tests and test migrations.                                                            |
+| `JWT_SECRET`                                  | Secret used to sign tokens. The application requires at least 16 characters; use a unique secret of at least 32 characters. |
+| `JWT_EXPIRES_IN`                              | How long a token remains valid.                                                                                             |
+| `CORS_ORIGIN`                                 | Frontend origin allowed to call the API.                                                                                    |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Details used to create the initial admin account.                                                                           |
 
 Do not share or commit database credentials, admin passwords, or JWT secrets. The frontend setting `VITE_API_BASE_URL` is used to choose the API address.
 
@@ -249,11 +249,6 @@ I used AI tools during development and while preparing this project. I reviewed 
 
 - **Google Antigravity:** I used Antigravity during the initial development. It helped me understand the requirements, implement features, write tests, and work on the application step by step.
 - **GitHub Copilot:** I used GitHub Copilot in VS Code to continue working on the project, review code, fix issues, and check the final documentation and GitHub submission details.
-- **ChatGPT:** I used ChatGPT to understand technical ideas, plan tasks, prepare prompts, review the assessment requirements, and practise explaining the project.
-
-These tools helped me learn unfamiliar parts of the project and work more quickly. I still needed to review the code and verify the results.
-
-The `prompts/` folder contains the original Antigravity transcript and a note about the files in that folder. Three project-related GitHub Copilot session records were found in the local session history, but they have not been exported here. No ChatGPT conversation history is included. I have not created replacement transcripts. See [prompts/README.md](prompts/README.md) for export guidance.
 
 ## Future Improvements
 
