@@ -2,113 +2,108 @@
 
 ## About the Project
 
-Event Ticket Booking System is a web application for finding events and booking tickets. Visitors can browse events before signing in. Registered users can book tickets and view or cancel their bookings. Admins can add and manage events and seats.
+Event Ticket Booking System is a full-stack web application for browsing upcoming events and booking tickets. Visitors can search events without an account. Registered users can book tickets, view their bookings, and cancel a booking before its event starts. Administrators can create and manage events and update seat availability.
+
+This is a personal portfolio project demonstrating a complete event booking application from its React interface to its Express API and MySQL database.
+
+The backend uses database transactions for bookings and cancellations to keep available seat counts consistent. It also stores the total price on each booking, so later event price changes do not change existing bookings.
 
 Source code: [GitHub repository](https://github.com/Mayurivpatil/Event-Ticket-Booking-System).
 
-The backend uses database transactions when booking and cancelling tickets. This helps prevent the system from selling too many seats or restoring seats more than once. A booking also keeps the ticket price that applied when it was made.
-
 ## Main Features
 
-- Register and sign in with a secure password and JSON Web Token (JWT).
-- Browse upcoming events, view event details, and search by name, venue, category, dates, and price.
-- Use pages of results when browsing events and bookings.
-- Book available tickets and see the booking total in Indian rupees (INR).
-- View and cancel your own bookings before the event starts.
+- Register and sign in with password hashing and JWT authentication.
+- Browse upcoming events and filter by name, venue, category, dates, and ticket price.
+- View event details and current seat availability.
+- Book available tickets and view the total in Indian rupees (INR).
+- View bookings and cancel your own booking before the event starts.
 - Let admins create, update, and delete events, and add seats.
-- Require unique event codes, normalized to uppercase.
-- Restrict admin actions to admin accounts. New registrations cannot assign themselves the admin role.
+- Restrict event management to admin accounts.
+- Use input validation, pagination, responsive pages, confirmation dialogs, and notifications.
 - Protect seat counts during simultaneous bookings and cancellations with database transactions.
-- Use responsive pages, form validation, confirmation dialogs, and notifications.
 
 ## Technologies Used
 
-| Area             | Technology                    | What it does                                              |
-| ---------------- | ----------------------------- | --------------------------------------------------------- |
-| Frontend         | React, JavaScript             | Builds the pages from reusable interface components.      |
-| Frontend tooling | Vite                          | Runs the local frontend and creates the production build. |
-| Web basics       | HTML5, CSS3                   | Provide the page structure and styling.                   |
-| Styling          | Tailwind CSS                  | Helps apply styles using utility classes.                 |
-| Page navigation  | React Router                  | Moves between pages in the frontend.                      |
-| API requests     | Axios                         | Sends requests from the frontend to the backend.          |
-| Backend          | Node.js, Express.js           | Runs the server and provides the API.                     |
-| Database access  | Prisma ORM                    | Reads and updates MySQL data from JavaScript.             |
-| Database         | MySQL                         | Stores users, events, and bookings.                       |
-| Authentication   | JWT, bcrypt                   | JWT identifies signed-in users; bcrypt hashes passwords.  |
-| Backend tests    | Jest, Supertest               | Test backend code and HTTP API requests.                  |
-| Frontend tests   | Vitest, React Testing Library | Test frontend components and user interactions.           |
-
-The project uses React 19, Vite 6, Tailwind CSS 3, React Router 7, Express 4, and Prisma 6. The test tools and other dependencies are listed in the frontend and backend `package.json` files.
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, JavaScript, Vite, Tailwind CSS, React Router, Axios |
+| Backend | Node.js, Express.js |
+| Database | MySQL, Prisma ORM |
+| Authentication | JSON Web Tokens (JWT), bcrypt |
+| Backend tests | Jest, Supertest |
+| Frontend tests | Vitest, React Testing Library |
 
 ## Project Structure
 
 ```text
 Event-Ticket-Booking-System/
 ├── backend/
-│   ├── prisma/              # Database schema, migrations, and admin seeder
+│   ├── prisma/              # Schema, migrations, and admin seed script
 │   ├── src/
 │   │   ├── config/          # Environment and database setup
 │   │   ├── controllers/     # API request handlers
-│   │   ├── middleware/      # Authentication, access checks, and errors
-│   │   ├── routes/          # API route definitions
-│   │   ├── services/        # Application rules and database operations
+│   │   ├── middleware/      # Authentication and error handling
+│   │   ├── routes/          # Express API routes
+│   │   ├── services/        # Application and database operations
+│   │   ├── utils/           # Shared helpers
 │   │   └── validators/      # Request validation
 │   └── tests/               # Jest and Supertest tests
 ├── frontend/
 │   └── src/
-│       ├── components/      # Shared interface parts
-│       ├── context/         # Shared authentication and notification state
+│       ├── components/      # Shared interface components
+│       ├── context/         # Authentication and notification state
 │       ├── pages/           # Application pages
-│       ├── services/        # Axios client and API calls
+│       ├── services/        # API requests
 │       ├── tests/           # Vitest and React Testing Library tests
-│       └── utils/           # Currency, date, and error helpers
+│       └── utils/           # Formatting helpers
 ├── screenshots/             # Application screenshots
+├── package.json             # Root-level development scripts
 ├── README.md
 └── TEST_REPORT.md
 ```
 
 ## Database Design
 
-The Prisma schema defines three main tables:
+The Prisma schema defines three main models:
 
-| Table      | What it stores                                                                                                        |
-| ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| `users`    | Name, unique email, password hash, role (`USER` or `ADMIN`), and timestamps.                                          |
-| `events`   | Unique event code, name, venue, category, date and time, ticket price, and available seats.                           |
-| `bookings` | User and event IDs, ticket count, total price at booking time, booking time, and status (`CONFIRMED` or `CANCELLED`). |
+| Model | Data stored |
+| --- | --- |
+| `User` | Name, unique email, password hash, role (`USER` or `ADMIN`), and timestamps. |
+| `Event` | Unique event code, name, venue, category, date and time, ticket price, and available seats. |
+| `Booking` | User and event IDs, ticket count, total price at booking time, booking time, and status (`CONFIRMED` or `CANCELLED`). |
 
-Prices use MySQL `DECIMAL(10, 2)`. The schema has indexes for common event searches and booking lookups. A booking belongs to a user and an event.
+Prices use MySQL `DECIMAL(10, 2)`. Bookings are related to users and events. The schema includes indexes for common event searches and booking lookups.
 
 ## API Endpoints
 
-Event listing, search, and event details are public so visitors can browse before signing in. Booking actions require a signed-in user. Event management requires an admin account.
+Event browsing is public. Booking endpoints require a signed-in user; event management endpoints require an admin account. The API is mounted at `/api`.
 
-| Method   | Endpoint                    | Access         | Description                                                                                                                     |
-| -------- | --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/health`               | Public         | Check that the API is running.                                                                                                  |
-| `POST`   | `/api/auth/register`        | Public         | Create a user account.                                                                                                          |
-| `POST`   | `/api/auth/login`           | Public         | Sign in and receive a JWT.                                                                                                      |
-| `GET`    | `/api/auth/me`              | Signed-in user | Get the current user's details.                                                                                                 |
-| `GET`    | `/api/events`               | Public         | List upcoming events. Supports `page` and `limit`.                                                                              |
-| `GET`    | `/api/events/search`        | Public         | Search using `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, and `maxPrice`; also supports `page` and `limit`. |
-| `GET`    | `/api/events/:id`           | Public         | Get one event's details.                                                                                                        |
-| `POST`   | `/api/events`               | Admin          | Create an event. Event codes must be unique.                                                                                    |
-| `PUT`    | `/api/events/:id`           | Admin          | Update an event.                                                                                                                |
-| `DELETE` | `/api/events/:id`           | Admin          | Delete an event. Returns a conflict if the event has bookings.                                                                  |
-| `POST`   | `/api/events/:id/add-seats` | Admin          | Add seats to an event with a JSON body such as `{"seats":50}`.                                                                  |
-| `POST`   | `/api/events/:id/book`      | Signed-in user | Book tickets with a JSON body such as `{"tickets":2}`.                                                                          |
-| `GET`    | `/api/bookings/me`          | Signed-in user | List the current user's bookings. Supports `page` and `limit`.                                                                  |
-| `POST`   | `/api/bookings/:id/cancel`  | Booking owner  | Cancel your booking before the event starts.                                                                                    |
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Public | Check that the API is running. |
+| `POST` | `/api/auth/register` | Public | Create a user account. |
+| `POST` | `/api/auth/login` | Public | Sign in and receive a JWT. |
+| `GET` | `/api/auth/me` | Signed-in user | Get the current user's details. |
+| `GET` | `/api/events` | Public | List upcoming events; supports `page` and `limit`. |
+| `GET` | `/api/events/search` | Public | Filter upcoming events by `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, and `maxPrice`; supports `page` and `limit`. |
+| `GET` | `/api/events/:id` | Public | Get event details. |
+| `POST` | `/api/events` | Admin | Create an event. |
+| `PUT` | `/api/events/:id` | Admin | Update an event. |
+| `DELETE` | `/api/events/:id` | Admin | Delete an event if it has no bookings. |
+| `POST` | `/api/events/:id/add-seats` | Admin | Add seats; JSON body example: `{"seats":50}`. |
+| `POST` | `/api/events/:id/book` | Signed-in user | Book tickets; JSON body example: `{"tickets":2}`. |
+| `GET` | `/api/bookings/me` | Signed-in user | List the current user's bookings; supports `page` and `limit`. |
+| `POST` | `/api/bookings/:id/cancel` | Booking owner | Cancel your booking before the event starts. |
 
-## How to Run the Project Locally
+## How to Run Locally
 
 ### Requirements
 
 - Git
-- Node.js 20 or later and npm 10 or later (the project was tested with Node.js 22)
+- Node.js 20 or later and npm 10 or later (tested with Node.js 22)
 - MySQL 8 or later
 
-### Clone the project and install packages
+### Clone the repository and install dependencies
 
 ```bash
 git clone https://github.com/Mayurivpatil/Event-Ticket-Booking-System.git
@@ -117,23 +112,18 @@ npm --prefix backend install
 npm --prefix frontend install
 ```
 
-### Set up the database and environment files
+### Create local databases
 
-1. Create a development database and a separate test database in MySQL. For example:
+Create one development database and a separate test database in MySQL:
 
-   ```sql
-   CREATE DATABASE event_booking_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE DATABASE event_booking_test_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
+```sql
+CREATE DATABASE event_booking_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE event_booking_test_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-2. Copy `backend/.env.example` to `backend/.env` and set the values for your machine. Keep this file private and do not commit it.
-3. Configure `DATABASE_URL` for the development database and `TEST_DATABASE_URL` for the separate test database. Use your own local MySQL connection details.
-4. Set a private `JWT_SECRET` and the admin details used by the seed script. Use a unique secret of at least 32 characters. Do not put real passwords in committed files.
-5. If needed, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL`. The example points to the local backend API.
+Copy `backend/.env.example` to `backend/.env` and set your local values as described in [Environment Setup](#environment-setup). If needed, copy `frontend/.env.example` to `frontend/.env`.
 
-### Run database migrations and create the admin account
-
-From the project root, run the backend's migration scripts:
+From the `backend` directory, generate the Prisma client and apply the development migration. The test migration uses `TEST_DATABASE_URL` and must target the separate test database:
 
 ```bash
 cd backend
@@ -141,14 +131,15 @@ npm run prisma:generate
 npm run prisma:migrate
 npm run prisma:migrate:test
 cd ..
+```
+
+Create the initial admin account using the admin values in `backend/.env`:
+
+```bash
 npm run seed:admin
 ```
 
-The seed script reads the admin name, email, and password from `backend/.env` and hashes the password before saving it. The test migration uses `TEST_DATABASE_URL`; keep that database separate from the development database.
-
-### Start the backend and frontend
-
-Open two terminals in the project root:
+Start the backend and frontend in separate terminals from the project root:
 
 ```bash
 npm run dev:backend
@@ -158,28 +149,28 @@ npm run dev:backend
 npm run dev:frontend
 ```
 
-The backend uses port `5000` by default. Vite serves the frontend at `http://localhost:5173`.
+The backend defaults to port `5000`; the Vite development server is available at `http://localhost:5173`.
 
 ## Environment Setup
 
-The backend reads `backend/.env`. Its example file lists these settings:
+The backend loads `backend/.env`. The tracked `backend/.env.example` lists the required settings:
 
-| Variable                                      | Purpose                                                                                                                     |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`                                        | Backend server port. Defaults to `5000`.                                                                                    |
-| `NODE_ENV`                                    | Runtime environment.                                                                                                        |
-| `DATABASE_URL`                                | MySQL connection for the application.                                                                                       |
-| `TEST_DATABASE_URL`                           | Separate MySQL connection for backend tests and test migrations.                                                            |
-| `JWT_SECRET`                                  | Secret used to sign tokens. The application requires at least 16 characters; use a unique secret of at least 32 characters. |
-| `JWT_EXPIRES_IN`                              | How long a token remains valid.                                                                                             |
-| `CORS_ORIGIN`                                 | Frontend origin allowed to call the API.                                                                                    |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Details used to create the initial admin account.                                                                           |
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Backend server port; defaults to `5000`. |
+| `NODE_ENV` | Runtime environment. |
+| `DATABASE_URL` | MySQL connection used by the application. |
+| `TEST_DATABASE_URL` | Separate MySQL connection used by backend tests and test migrations. |
+| `JWT_SECRET` | Secret used to sign tokens. The application requires at least 16 characters; use a unique secret of at least 32 characters. |
+| `JWT_EXPIRES_IN` | Token lifetime; defaults to `1d`. |
+| `CORS_ORIGIN` | Frontend origin allowed to call the API; defaults to `http://localhost:5173`. |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Account details used by the admin seed script. |
 
-Do not share or commit database credentials, admin passwords, or JWT secrets. The frontend setting `VITE_API_BASE_URL` is used to choose the API address.
+The frontend optionally reads `VITE_API_BASE_URL`; it defaults to `http://localhost:5000/api`. Keep local `.env` files private and do not commit database credentials, admin passwords, or JWT secrets. The `.env.example` files contain placeholders only.
 
 ## How to Run Tests
 
-Run these commands from the project root. Set up the test database and run its migration before running the backend tests.
+Run these commands from the project root. Backend tests clear and repopulate tables, so configure `TEST_DATABASE_URL` to a separate test database before running them.
 
 ```bash
 # Backend tests
@@ -197,16 +188,14 @@ npm --prefix frontend run test:coverage
 # Lint checks
 npm run lint:backend
 npm run lint:frontend
+
+# Frontend production build
+npm run build:frontend
 ```
 
 ## Test Results
 
-The results recorded in [TEST_REPORT.md](TEST_REPORT.md) are:
-
-- **Frontend, latest review:** 6 test files and 19 tests passed. Coverage: 72.45% statements, 71.08% branches, 58.15% functions, and 74.33% lines.
-- **Backend, previous run:** 4 test suites and 70 tests passed. Coverage: 93.96% statements, 84.69% branches, 97.14% functions, and 93.83% lines. Backend tests were not rerun in the latest review because the test database could not be independently confirmed as safe to clear.
-- Backend and frontend lint checks passed in the latest review, and the frontend production build passed.
-- Tests cover authentication and access rules, event search and management, booking and cancellation, concurrent seat updates, price preservation, and transaction rollback.
+The [test report](TEST_REPORT.md) records detailed test scopes and coverage. Frontend test, lint, and build results are reported with the date of the current documentation cleanup. The backend test result in the report is historical; backend tests were not run during this cleanup because the configured test database could not be independently confirmed as separate from the development database.
 
 ## Application Screenshots
 
@@ -242,16 +231,9 @@ The results recorded in [TEST_REPORT.md](TEST_REPORT.md) are:
 
 ![Upcoming Events](screenshots/08-upcoming-events.png)
 
-## My AI Usage
-
-I used AI tools during development and while preparing this project. I reviewed the generated code, ran tests, and checked the application instead of accepting suggestions without review.
-
-- **Google Antigravity:** I used Antigravity during the initial development. It helped me understand the requirements, implement features, write tests, and work on the application step by step.
-- **GitHub Copilot:** I used GitHub Copilot in VS Code to continue working on the project, review code, fix issues, and check the final documentation and GitHub submission details.
-
 ## Future Improvements
 
-- Add a payment service and a way to create downloadable tickets with QR codes.
+- Add a payment service and downloadable tickets with QR codes.
 - Add admin reports and bulk event upload.
 - Add automated browser tests and run them in GitHub Actions.
 - Improve browser session security with refresh tokens or secure cookies.

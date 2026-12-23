@@ -1,10 +1,9 @@
-# Test Execution Report — EventHub Event Ticket Booking System
+# Test Report — Event Ticket Booking System
 
-> Backend results and coverage below are historical. Section 7 records checks run during the latest review.
+> This report documents testing for the Event Ticket Booking System personal portfolio project. Backend test results and coverage below are historical. Section 7 records the checks rerun during the documentation cleanup on 2026-12-23. Backend tests were not run because the configured test database could not be independently confirmed as separate from the development database.
 
 ## 1. Testing Strategy & Frameworks
 
-- **Methodology**: Strict **Red-Green-Refactor** Test-Driven Development across authentication, event management, ticket booking, seat management, cancellation, and React UI components/pages.
 - **Backend Testing**:
   - **Framework**: Jest (`29.7.0`) + Supertest (`7.0.0`)
   - **Database**: Tests use `TEST_DATABASE_URL`. [setupEnv.js](backend/tests/setupEnv.js) requires it and rejects an exact string match with `DATABASE_URL`; this does not prove that different URLs point to different physical databases.
@@ -15,11 +14,11 @@
 
 ---
 
-## 2. Backend Test Results
+## 2. Historical Backend Test Results
 
 **Command**: `npm --prefix backend run test:coverage`  
-**Previously verified result**: **ALL PASSED (4 / 4 Suites, 70 / 70 Tests, 0 Failed)**
-**Verification note**: This result was recorded after upgrading backend `bcrypt` to `6.0.0`. Backend tests were not run during the latest review because the configured test database could not be independently confirmed as separate from the development database. The tests clear database tables.
+**Recorded result**: **ALL PASSED (4 / 4 Suites, 70 / 70 Tests, 0 Failed)**
+**History note**: This result was recorded after upgrading backend `bcrypt` to `6.0.0`. It was not rerun during the 2026-12-23 cleanup. Backend tests clear database tables, and the configured test database could not be independently confirmed as separate from the development database.
 
 | Test Suite | Tests Passed | Scope Verified |
 | :--- | :---: | :--- |
@@ -50,11 +49,11 @@ Key modules with **100% statement/function/line coverage**: `authController.js`,
 
 ---
 
-## 4. Frontend Test Results
+## 4. Previously Recorded Frontend Test Results
 
 **Command**: `npm --prefix frontend run test:coverage`  
-**Latest result**: **ALL PASSED (6 / 6 Files, 19 / 19 Tests, 0 Failed)**
-**Verification note**: This run includes regression tests for a failed event refresh after a successful booking and duplicate submits during an in-progress booking.
+**Previously recorded result**: **ALL PASSED (6 / 6 Files, 19 / 19 Tests, 0 Failed)**
+**Note**: This run includes regression tests for a failed event refresh after a successful booking and duplicate submits during an in-progress booking. The tests were also rerun during the 2026-12-23 cleanup; see Section 7.
 
 | Test File | Tests Passed | Scope Verified |
 | :--- | :---: | :--- |
@@ -74,21 +73,22 @@ Key modules with **100% statement/function/line coverage**: `authController.js`,
 
 ---
 
-## 5. Linting & Build Verification
+## 5. Previously Recorded Linting & Build Results
 
 - `npm run lint:backend`: **Passed** (`0` errors, `0` warnings)
 - `npm run lint:frontend`: **Passed** (`0` errors, `0` warnings)
 - `npm run build:frontend`: **Passed** (`vite build` production bundle generated cleanly)
-- These checks passed again during the latest review. See Section 7.
+
+These checks were also rerun during the 2026-12-23 cleanup. See Section 7.
 
 ---
 
-## 6. Security, Database, and Screenshot Notes
+## 6. Database, Dependency, and Screenshot Notes
 
 - Automated frontend unit tests mock API services via Vitest and do not hit the live MySQL server directly; live full-stack integration was exercised manually via browser verification and backend Supertest suites.
 - Backend `bcrypt` was upgraded from `5.1.1` to `6.0.0`. Registration, login, password hashing/comparison, and authentication tests passed after the upgrade.
-- The post-upgrade full backend `npm audit` reported 24 development-dependency findings (20 moderate, 4 high, 0 critical). `npm audit --omit=dev` reported zero production dependency vulnerabilities. These are historical results and were not rerun in this review; they do not mean the complete dependency tree has no findings.
-- Prisma migration status was previously reported as up to date; it was not rechecked in this review because the live database configuration was not inspected.
+- The post-upgrade full backend `npm audit` reported 24 development-dependency findings (20 moderate, 4 high, 0 critical). `npm audit --omit=dev` reported zero production dependency vulnerabilities. These are historical results and were not rerun during the cleanup; they do not mean the complete dependency tree has no findings.
+- Prisma migration status was previously reported as up to date; it was not rechecked during the cleanup because the live database configuration was not inspected.
 - The screenshots below document the current application views; they are visual artifacts and are not substitutes for automated test results:
   - [01-landing-page.png](screenshots/01-landing-page.png) — public landing page and search filters.
   - [02-register-page.png](screenshots/02-register-page.png) — registration form.
@@ -100,15 +100,15 @@ Key modules with **100% statement/function/line coverage**: `authController.js`,
   - [08-upcoming-events.png](screenshots/08-upcoming-events.png) — upcoming event cards.
 - Earlier browser E2E verification covered Landing Page, Registration, Login, Event Details/Booking, My Bookings/Cancellation (desktop and `390x844` mobile), and `USER` vs `/admin` redirect protection.
 
-## 7. Latest Review Checks
+## 7. Documentation Cleanup Checks (2026-12-23)
 
 - **Frontend tests and coverage** (`npm --prefix frontend run test:coverage`): **Passed** — 6 files, 19 tests. Statements: **72.45%**; branches: **71.08%**; functions: **58.15%**; lines: **74.33%**.
-- **Backend tests**: **Not run**. The test setup uses `TEST_DATABASE_URL` and compares its string with `DATABASE_URL`, but this does not prove that the two URLs refer to separate physical databases. The tests delete database rows. The actual `.env` file was not inspected, so safe database separation could not be confirmed.
+- **Backend tests** (`npm --prefix backend run test:coverage`): **Not run**. The test setup uses `TEST_DATABASE_URL` and compares its string with `DATABASE_URL`, but this does not prove that the two URLs refer to separate physical databases. Tests clear database tables. The actual `.env` file was not inspected, so safe database separation could not be confirmed.
 - **Backend lint** (`npm run lint:backend`): **Passed**.
 - **Frontend lint** (`npm run lint:frontend`): **Passed**.
 - **Frontend production build** (`npm run build:frontend`): **Passed**.
 - **Prisma migration status**: **Not checked**. No database command was run because the live database target could not be verified safely.
-- **Screenshots**: All eight files were verified as valid PNG images with matching `.png` extensions. Their image contents were not changed.
-- **Environment files**: `.gitignore` now ignores `.env` files and variants while leaving `.env.example` files allowed. No actual environment file was opened.
-- **Credential scan**: A pattern-based scan of committed text found no matches for high-confidence private-key and common-token formats. Actual `.env` files were excluded. This is not a full security audit.
+- **Screenshots**: The eight README screenshot links were checked during the cleanup. Screenshot files were not changed.
+- **Environment files**: No actual environment file was opened. `.env.example` files were not changed.
+- **Credential scan**: No credential scan was run during this cleanup; the earlier pattern-based scan described in previous project notes was not repeated. This report is not a security audit.
 - **Dependency audit**: `npm audit` was not rerun. The historical findings are listed in Section 6.
