@@ -1,7 +1,7 @@
 {
   "name": "event-ticket-booking-system",
   "version": "1.0.0",
-  "description": "Incubyte TDD Kata - Full-Stack Event Ticket Booking System",
+  "description": "A full-stack event ticket booking application built with React, Node.js, Express, Prisma, and MySQL.",
   "private": true,
   "scripts": {
     "dev:backend": "npm --prefix backend run dev",
